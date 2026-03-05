@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Page Encryptor</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+
+    <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-10">
+            <i data-lucide="shield-check" class="mx-auto h-16 w-16 text-blue-600 mb-4"></i>
+            <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">
+                HTML Page Encryptor
+            </h1>
+            <p class="mt-3 text-lg text-slate-600 max-w-xl mx-auto">
+                Securely encrypt any HTML page. The resulting file requires a password to view, running entirely offline with military-grade AES-256 encryption.
+            </p>
+        </div>
+
+        <div class="bg-white shadow-xl rounded-2xl overflow-hidden border border-slate-100">
+            <div class="p-6 sm:p-8 space-y-8">
+                
+                <!-- Step 1: HTML Input -->
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <label class="flex items-center text-sm font-semibold text-slate-700">
+                            <i data-lucide="file-code" class="w-4 h-4 mr-2 text-slate-500"></i>
+                            1. Input HTML Documents
+                        </label>
+                        <button id="add-doc-btn" class="inline-flex items-center px-3 py-1.5 border border-slate-200 rounded-md text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 hover:text-blue-600 transition-colors">
+                            <i data-lucide="plus" class="w-3.5 h-3.5 mr-1"></i>
+                            Add Another File
+                        </button>
+                    </div>
+
+                    <div id="documents-container" class="space-y-4">
+                        <!-- Document entries will be injected here by JS -->
+                    </div>
+                </div>
+
+                <!-- Step 2: Custom Landing Text & Labels -->
+                <div>
+                    <label class="flex items-center text-sm font-semibold text-slate-700 mb-4">
+                        <i data-lucide="message-square" class="w-4 h-4 mr-2 text-slate-500"></i>
+                        2. Customize Landing Page
+                    </label>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-500 mb-1">Page Title (Browser Tab)</label>
+                            <input type="text" id="page-title" value="Encrypted Document" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-500 mb-1">Main Heading</label>
+                            <input type="text" id="heading-text" value="Protected Document" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-xs font-medium text-slate-500 mb-1">Message to Visitors</label>
+                        <textarea id="landing-text" placeholder="Enter a message for visitors..." class="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y" rows="2">This file is encrypted. Select a document and enter the password to view.</textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-500 mb-1">Button Text</label>
+                        <input type="text" id="button-text" value="Decrypt Document" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                    </div>
+                </div>
+
+                <!-- Step 3: Custom Login Page CSS -->
+                <div>
+                    <label class="flex items-center text-sm font-semibold text-slate-700 mb-2">
+                        <i data-lucide="paintbrush" class="w-4 h-4 mr-2 text-slate-500"></i>
+                        3. Custom Login Page CSS
+                    </label>
+                    <textarea id="custom-css" placeholder="Enter custom CSS for the landing page..." class="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y" rows="6"></textarea>
+                </div>
+
+                <!-- Step 4: Password Input -->
+                <div>
+                    <label class="flex items-center text-sm font-semibold text-slate-700 mb-2">
+                        <i data-lucide="key-round" class="w-4 h-4 mr-2 text-slate-500"></i>
+                        4. Set Decryption Password
+                    </label>
+                    <input type="password" id="master-password" placeholder="Enter a strong password" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                </div>
+
+                <!-- Error Message -->
+                <div id="error-container" class="hidden flex items-center p-4 text-red-800 rounded-lg bg-red-50 border border-red-200">
+                    <i data-lucide="alert-circle" class="w-5 h-5 mr-2 flex-shrink-0"></i>
+                    <span id="error-message" class="text-sm font-medium"></span>
+                </div>
+
+                <!-- Step 5: Action -->
+                <div class="pt-2">
+                    <button id="generate-btn" class="w-full flex items-center justify-center px-8 py-4 text-base font-bold text-white rounded-xl transition-all shadow-md bg-blue-600 hover:bg-blue-700 hover:shadow-lg hover:-translate-y-0.5">
+                        <i data-lucide="lock" class="w-5 h-5 mr-2" id="btn-icon"></i>
+                        <span id="btn-text">Encrypt & Generate HTML</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Success / Download Area -->
+            <div id="download-container" class="hidden bg-blue-50 border-t border-blue-100 p-6 sm:p-8 flex-col items-center justify-center text-center animate-in fade-in duration-500">
+                <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4 mx-auto">
+                    <i data-lucide="shield-check" class="w-6 h-6 text-blue-600"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Encryption Successful!</h3>
+                <p class="text-sm text-slate-600 mb-6 max-w-sm mx-auto">
+                    Your HTML has been encrypted into a standalone, secure file. You can now download it and share it securely.
+                </p>
+                <a id="download-link" href="#" download="protected-document.html" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition-colors">
+                    <i data-lucide="download" class="w-5 h-5 mr-2"></i>
+                    Download Protected HTML
+                </a>
+            </div>
+        </div>
+        
+        <p class="text-center text-xs text-slate-400 mt-8">
+            Note: This tool uses your browser's native Web Crypto API. Your HTML code and password never leave your device.
+        </p>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // ---------------------------------------------------------
+        // State & Initialization
+        // ---------------------------------------------------------
+        let docCounter = 0;
+        
+        const defaultCss = `:root { --bg: #ffffff; --card: #ffffff; --text: #111827; --text-muted: #6b7280; --primary: #111827; --primary-hover: #374151; --error: #ef4444; }
+body { font-family: system-ui, -apple-system, sans-serif; background-color: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 1rem; box-sizing: border-box; }
+.container { background: var(--card); padding: 2.5rem 2rem; border-radius: 12px; box-shadow: 0 20px 40px -4px rgba(0,0,0,0.08), 0 8px 16px -4px rgba(0,0,0,0.04); text-align: center; max-width: 400px; width: 100%; border: 1px solid rgba(0, 0, 0, 0.04); }
+.icon { width: 48px; height: 48px; margin: 0 auto 1.5rem; color: var(--text); }
+h2 { margin: 0 0 0.5rem; font-size: 1.5rem; font-weight: 600; }
+p { margin: 0 0 1.5rem; color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; }
+
+/* Custom styles for document selection */
+.doc-selection { text-align: left; margin-bottom: 1.5rem; max-height: 180px; overflow-y: auto; background: var(--bg); padding: 0.5rem; border-radius: 8px; border: 1px solid rgba(0, 0, 0, 0.1); display: none; }
+.doc-label { display: flex; align-items: center; padding: 0.75rem; cursor: pointer; border-radius: 6px; margin-bottom: 0.25rem; transition: background 0.2s; font-size: 0.95rem; }
+.doc-label:last-child { margin-bottom: 0; }
+.doc-label input[type="radio"] { margin: 0 0.75rem 0 0; width: auto; padding: 0; cursor: pointer; accent-color: var(--primary); }
+.doc-label.selected { background: rgba(0, 0, 0, 0.04); font-weight: 500; color: var(--text); }
+
+input[type="password"] { width: 100%; padding: 0.875rem; margin-bottom: 1rem; background: var(--bg); color: var(--text); border: 1px solid rgba(0, 0, 0, 0.15); border-radius: 6px; box-sizing: border-box; font-size: 1rem; outline: none; transition: all 0.2s; }
+input[type="password"]:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05); }
+button { background: var(--primary); color: white; border: 1px solid var(--primary); padding: 0.875rem; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 1rem; width: 100%; transition: all 0.2s; }
+button:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+button:disabled { background: #f3f4f6; color: #9ca3af; border: 1px solid #e5e7eb; cursor: not-allowed; }
+.error { color: var(--error); margin-top: 1rem; font-size: 0.9rem; display: none; }
+
+.shield-path { stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }`;
+
+        document.getElementById('custom-css').value = defaultCss;
+
+        // ---------------------------------------------------------
+        // Document UI Management
+        // ---------------------------------------------------------
+        function createDocumentEntry(defaultName = 'Main Page') {
+            docCounter++;
+            const docId = `doc-${docCounter}`;
+            const container = document.getElementById('documents-container');
+            
+            const docHTML = `
+                <div id="${docId}" class="doc-entry p-4 bg-slate-50 border border-slate-200 rounded-lg relative group">
+                    <button type="button" class="remove-doc-btn hidden absolute top-4 right-4 text-slate-400 hover:text-red-500 transition-colors" title="Remove Document">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                    
+                    <div class="mb-3 pr-8">
+                        <label class="block text-xs font-medium text-slate-500 mb-1">Document Name</label>
+                        <input type="text" class="doc-name w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="e.g., Index Page, Dashboard, etc." value="${defaultName}">
+                    </div>
+                    
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-medium text-slate-500">HTML Content</label>
+                            <div class="text-xs text-slate-500">
+                                <label class="text-blue-600 hover:text-blue-800 font-medium cursor-pointer">
+                                    Upload .html
+                                    <input type="file" accept=".html,.htm" class="doc-file hidden">
+                                </label>
+                            </div>
+                        </div>
+                        <textarea class="doc-content w-full h-40 p-3 bg-white border border-slate-200 rounded-md text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y" placeholder="<!DOCTYPE html>\n<html>\n...\n</html>"></textarea>
+                    </div>
+                </div>
+            `;
+            
+            container.insertAdjacentHTML('beforeend', docHTML);
+            const newDocElement = document.getElementById(docId);
+            
+            // Bind remove event
+            const removeBtn = newDocElement.querySelector('.remove-doc-btn');
+            removeBtn.addEventListener('click', () => {
+                newDocElement.remove();
+                updateRemoveButtons();
+            });
+
+            // Bind file upload event
+            const fileInput = newDocElement.querySelector('.doc-file');
+            const contentArea = newDocElement.querySelector('.doc-content');
+            const nameInput = newDocElement.querySelector('.doc-name');
+            
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    contentArea.value = event.target.result;
+                    // Auto-rename if it still has the default name
+                    if (nameInput.value.startsWith('Document ') || nameInput.value === 'Main Page') {
+                        nameInput.value = file.name.replace(/\.[^/.]+$/, "");
+                    }
+                };
+                reader.readAsText(file);
+            });
+
+            updateRemoveButtons();
+            lucide.createIcons(); // Re-initialize icons for new DOM elements
+        }
+
+        function updateRemoveButtons() {
+            const docs = document.querySelectorAll('.doc-entry');
+            docs.forEach(doc => {
+                const btn = doc.querySelector('.remove-doc-btn');
+                if (docs.length > 1) {
+                    btn.classList.remove('hidden');
+                } else {
+                    btn.classList.add('hidden');
+                }
+            });
+        }
+
+        document.getElementById('add-doc-btn').addEventListener('click', () => {
+            createDocumentEntry(`Document ${document.querySelectorAll('.doc-entry').length + 1}`);
+        });
+
+        // Add initial document
+        createDocumentEntry();
+        lucide.createIcons();
+
+        // ---------------------------------------------------------
+        // Encryption Logic
+        // ---------------------------------------------------------
+        const bufferToBase64 = (buffer) => {
+            const bytes = new Uint8Array(buffer);
+            let binary = '';
+            for (let i = 0; i < bytes.byteLength; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return window.btoa(binary);
+        };
+
+        function showError(msg) {
+            const container = document.getElementById('error-container');
+            const msgEl = document.getElementById('error-message');
+            if (msg) {
+                msgEl.textContent = msg;
+                container.classList.remove('hidden');
+                container.classList.add('flex');
+            } else {
+                container.classList.add('hidden');
+                container.classList.remove('flex');
+            }
+        }
+
+        document.getElementById('generate-btn').addEventListener('click', async () => {
+            showError('');
+            document.getElementById('download-container').classList.add('hidden');
+            document.getElementById('download-container').classList.remove('flex');
+
+            // Gather inputs
+            const docElements = document.querySelectorAll('.doc-entry');
+            const documents = [];
+            let isValid = true;
+
+            docElements.forEach(el => {
+                const name = el.querySelector('.doc-name').value.trim();
+                const content = el.querySelector('.doc-content').value.trim();
+                if (!name || !content) isValid = false;
+                documents.push({ name, content });
+            });
+
+            if (!isValid) return showError('Please provide a name and HTML content for all documents.');
+            
+            const password = document.getElementById('master-password').value;
+            if (!password) return showError('Please provide a password.');
+
+            const pageTitle = document.getElementById('page-title').value;
+            const headingText = document.getElementById('heading-text').value;
+            const landingText = document.getElementById('landing-text').value;
+            const buttonText = document.getElementById('button-text').value;
+            const customCss = document.getElementById('custom-css').value;
+
+            // Update UI State
+            const btn = document.getElementById('generate-btn');
+            const btnText = document.getElementById('btn-text');
+            const btnIcon = document.getElementById('btn-icon');
+            
+            btn.disabled = true;
+            btn.classList.add('bg-blue-400', 'cursor-not-allowed');
+            btn.classList.remove('bg-blue-600', 'hover:bg-blue-700', 'hover:-translate-y-0.5');
+            btnText.textContent = 'Encrypting...';
+            btnIcon.classList.add('hidden');
+
+            try {
+                // 1. Setup cryptography components
+                const enc = new TextEncoder();
+                const salt = window.crypto.getRandomValues(new Uint8Array(16));
+
+                // 2. Derive key from password using PBKDF2
+                const keyMaterial = await window.crypto.subtle.importKey(
+                    "raw",
+                    enc.encode(password),
+                    "PBKDF2",
+                    false,
+                    ["deriveBits", "deriveKey"]
+                );
+
+                const key = await window.crypto.subtle.deriveKey(
+                    { name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" },
+                    keyMaterial,
+                    { name: "AES-GCM", length: 256 },
+                    false,
+                    ["encrypt"]
+                );
+
+                // 3. Encrypt each document separately with its own IV
+                const encryptedDocs = await Promise.all(documents.map(async (doc) => {
+                    const iv = window.crypto.getRandomValues(new Uint8Array(12));
+                    const encodedHtml = enc.encode(doc.content);
+                    const ciphertextBuffer = await window.crypto.subtle.encrypt(
+                        { name: "AES-GCM", iv: iv },
+                        key,
+                        encodedHtml
+                    );
+                    
+                    return {
+                        name: doc.name,
+                        iv: bufferToBase64(iv),
+                        ciphertext: bufferToBase64(ciphertextBuffer)
+                    };
+                }));
+
+                // 4. Convert to Base64 for embedding
+                const saltB64 = bufferToBase64(salt);
+                const payloadJson = JSON.stringify(encryptedDocs);
+                const payloadB64 = bufferToBase64(enc.encode(payloadJson));
+
+                // 5. Build the standalone HTML template
+                const outputHtml = generateTemplate(saltB64, payloadB64, landingText, customCss, pageTitle, headingText, buttonText);
+
+                // 6. Create a downloadable file
+                const blob = new Blob([outputHtml], { type: 'text/html' });
+                
+                // Cleanup old URL if it exists
+                const downloadLink = document.getElementById('download-link');
+                if (downloadLink.href && downloadLink.href.startsWith('blob:')) {
+                    URL.revokeObjectURL(downloadLink.href);
+                }
+                
+                const url = URL.createObjectURL(blob);
+                downloadLink.href = url;
+                
+                const dlContainer = document.getElementById('download-container');
+                dlContainer.classList.remove('hidden');
+                dlContainer.classList.add('flex');
+
+            } catch (err) {
+                console.error(err);
+                showError('Encryption failed. Please try again.');
+            } finally {
+                // Restore UI State
+                btn.disabled = false;
+                btn.classList.remove('bg-blue-400', 'cursor-not-allowed');
+                btn.classList.add('bg-blue-600', 'hover:bg-blue-700', 'hover:-translate-y-0.5');
+                btnText.textContent = 'Encrypt & Generate HTML';
+                btnIcon.classList.remove('hidden');
+            }
+        });
+
+        // ---------------------------------------------------------
+        // Decryption Output Template Generator
+        // ---------------------------------------------------------
+        const generateTemplate = (salt, payloadB64, customText, css, pTitle, hText, btnText) => {
+            const escapeHtml = (str) => str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+
+            const safeText = escapeHtml(customText).replace(/\n/g, "<br>");
+            const safeTitle = escapeHtml(pTitle);
+            const safeHeading = escapeHtml(hText);
+            const safeBtn = escapeHtml(btnText);
+
+            return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${safeTitle}</title>
+    <style>
+        ${css}
+    </style>
+</head>
+<body>
+    <div class="container" id="auth-box">
+        <svg class="icon" viewBox="0 0 24 24">
+            <path class="shield-path" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path class="shield-path" d="M12 8v4"/>
+            <path class="shield-path" d="M12 16h.01"/>
+        </svg>
+        <h2>${safeHeading}</h2>
+        <p>${safeText}</p>
+        
+        <div id="selection-container" class="doc-selection">
+            <!-- Radio buttons injected here via JS -->
+        </div>
+
+        <input type="password" id="password" placeholder="Enter password" autofocus>
+        <button id="unlock-btn">${safeBtn}</button>
+        <p class="error" id="error-msg">Incorrect password. Please try again.</p>
+    </div>
+
+    <script>
+        const saltB64 = "${salt}";
+        const payloadB64 = "${payloadB64}";
+        const originalBtnText = "${safeBtn}";
+        let documents = [];
+
+        function base64ToBuffer(base64) {
+            const binary = window.atob(base64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return bytes;
+        }
+
+        // Initialization logic for multiple documents
+        function init() {
+            try {
+                const payloadBytes = base64ToBuffer(payloadB64);
+                const payloadStr = new TextDecoder().decode(payloadBytes);
+                documents = JSON.parse(payloadStr);
+
+                const selectionContainer = document.getElementById('selection-container');
+                const unlockBtn = document.getElementById('unlock-btn');
+                
+                if (documents.length > 1) {
+                    selectionContainer.style.display = 'block';
+                    unlockBtn.disabled = true; // Disable until a radio is selected
+                    
+                    documents.forEach((doc, index) => {
+                        const label = document.createElement('label');
+                        label.className = 'doc-label';
+                        
+                        const radio = document.createElement('input');
+                        radio.type = 'radio';
+                        radio.name = 'docSelection';
+                        radio.value = index;
+                        
+                        radio.addEventListener('change', () => {
+                            document.querySelectorAll('.doc-label').forEach(l => l.classList.remove('selected'));
+                            if(radio.checked) {
+                                label.classList.add('selected');
+                                unlockBtn.disabled = false; // Enable when selected
+                            }
+                        });
+                        
+                        const text = document.createTextNode(doc.name || 'Untitled Document');
+                        
+                        label.appendChild(radio);
+                        label.appendChild(text);
+                        selectionContainer.appendChild(label);
+                    });
+                }
+            } catch (e) {
+                console.error("Failed to parse document payload", e);
+            }
+        }
+
+        async function deriveKey(password, salt) {
+            const enc = new TextEncoder();
+            const keyMaterial = await crypto.subtle.importKey(
+                "raw",
+                enc.encode(password),
+                "PBKDF2",
+                false,
+                ["deriveBits", "deriveKey"]
+            );
+            return crypto.subtle.deriveKey(
+                { name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" },
+                keyMaterial,
+                { name: "AES-GCM", length: 256 },
+                false,
+                ["decrypt"]
+            );
+        }
+
+        async function decrypt() {
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('error-msg');
+            const btn = document.getElementById('unlock-btn');
+
+            if (!password) return;
+
+            // Determine which document to decrypt
+            let selectedIndex = 0;
+            if (documents.length > 1) {
+                const selectedRadio = document.querySelector('input[name="docSelection"]:checked');
+                if (!selectedRadio) {
+                    errorMsg.textContent = "Please select a document first.";
+                    errorMsg.style.display = 'block';
+                    return;
+                }
+                selectedIndex = parseInt(selectedRadio.value, 10);
+            }
+
+            btn.textContent = 'Decrypting...';
+            btn.disabled = true;
+            errorMsg.style.display = 'none';
+
+            try {
+                const salt = base64ToBuffer(saltB64);
+                const key = await deriveKey(password, salt);
+
+                const selectedDoc = documents[selectedIndex];
+                const iv = base64ToBuffer(selectedDoc.iv);
+                const ciphertext = base64ToBuffer(selectedDoc.ciphertext);
+
+                const decryptedBuffer = await crypto.subtle.decrypt(
+                    { name: "AES-GCM", iv: iv },
+                    key,
+                    ciphertext
+                );
+
+                const dec = new TextDecoder();
+                const decryptedHtml = dec.decode(decryptedBuffer);
+
+                document.open();
+                document.write(decryptedHtml);
+                document.close();
+            } catch (e) {
+                console.error("Decryption failed:", e);
+                errorMsg.textContent = "Incorrect password. Please try again.";
+                errorMsg.style.display = 'block';
+                btn.textContent = originalBtnText;
+                btn.disabled = false;
+                
+                const container = document.getElementById('auth-box');
+                container.animate([
+                    { transform: 'translateX(0)' },
+                    { transform: 'translateX(-10px)' },
+                    { transform: 'translateX(10px)' },
+                    { transform: 'translateX(-10px)' },
+                    { transform: 'translateX(10px)' },
+                    { transform: 'translateX(0)' }
+                ], { duration: 400, iterations: 1 });
+            }
+        }
+
+        document.getElementById('unlock-btn').addEventListener('click', decrypt);
+        document.getElementById('password').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') decrypt();
+        });
+
+        // Initialize the UI
+        init();
+    <\/script>
+</body>
+</html>`;
+        };
+    </script>
+</body>
+</html>
